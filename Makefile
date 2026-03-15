@@ -3,7 +3,7 @@ PY := .venv/bin/python
 
 EXPERIMENT ?=
 EXP = $(EXPERIMENT)
-PROBE = $(EXP)/impossible_task_probe.py
+PROBE = $(EXP)/$(EXPERIMENT).py
 SCORE = $(EXP)/scorecard.py
 
 # Support: make <action> <experiment-name>
@@ -35,7 +35,7 @@ check-experiment:
 
 help:
 	@echo "Commands:"
-	@echo "  make list                               - Show runnable experiments"
+	@echo "  make list                               - Show runnable experiments (<experiment>/<experiment>.py + scorecard.py)"
 	@echo "  make dry <experiment>                   - Print config without API calls"
 	@echo "  make prompt <experiment>                - Prompt-only run (no MCP tools)"
 	@echo "  make tools <experiment>                 - Agentic run with MCP tools"
@@ -55,7 +55,7 @@ list:
 		! -name ".git" \
 		! -name ".venv" \
 		! -name "__pycache__" \
-		-exec test -f "{}/impossible_task_probe.py" \; \
+		-exec sh -c 'd="$$1"; b="$${d#./}"; test -f "$$d/$$b.py" && test -f "$$d/scorecard.py"' _ {} \; \
 		-print | sed 's|^\./||'
 
 dry: check-experiment
